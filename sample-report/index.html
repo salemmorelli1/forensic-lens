@@ -1,0 +1,1594 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <title>Forensic Lens · Evidence review</title>
+  <style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #142537;
+  --muted: #5a687b;
+  --border: #dce3e8;
+  --soft: #f6f8fa;
+  --teal: #087763;
+  --night: #102637;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+body {
+  margin: 0;
+  background: #f3f6f8;
+  color: var(--ink);
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  font-weight: 600;
+  line-height: 1.35;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid #2cb69c;
+  outline-offset: -3px;
+}
+svg.ic {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.bound {
+  width: min(1320px, 92vw);
+  margin: auto;
+}
+header {
+  background: var(--night);
+  color: white;
+}
+.bar,
+.brand,
+.tools,
+.local,
+.intro,
+.case,
+.control,
+#switch,
+.search,
+.key,
+.foot,
+.line,
+.test,
+h3,
+summary,
+.nodes,
+footer,
+.notice,
+.reason,
+.meta,
+.metric,
+.badge,
+.ref button {
+  display: flex;
+  align-items: center;
+}
+.bar,
+.intro,
+.control,
+.line,
+.foot,
+footer,
+.test {
+  justify-content: space-between;
+}
+.bar {
+  min-height: 70px;
+  gap: 12px;
+}
+.brand {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+  gap: 12px;
+}
+.tools {
+  gap: 12px;
+  font-size: 13px;
+}
+.tools button {
+  padding: 10px 15px;
+  border-radius: 8px;
+}
+.local {
+  gap: 8px;
+  color: #c4d5dd;
+  margin-right: 13px;
+  font-size: 12px;
+  font-weight: 500;
+}
+i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.local i {
+  background: #60daba;
+  box-shadow: 0 0 0 4px #60daba1f;
+}
+.outline {
+  border: 1px solid #456070;
+  color: #eef7fa;
+}
+.outline:hover {
+  background: #243e52;
+}
+.paper {
+  background: #f6fafb;
+  color: var(--night);
+  border: 1px solid transparent;
+}
+.paper:hover {
+  background: #d9fcf1;
+}
+.intro {
+  margin: 31px 0 23px;
+  gap: 12px;
+}
+.case {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 11px;
+  letter-spacing: 1.45px;
+  text-transform: uppercase;
+  gap: 10px;
+}
+.case b {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #8d9aa7;
+}
+#caseId {
+  color: var(--teal);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+h1 {
+  font-size: clamp(30px, 2.7vw, 38px);
+  line-height: 1.15;
+  letter-spacing: -1.4px;
+  font-weight: 660;
+  margin-top: 6px;
+}
+.ref {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+  font-size: 13px;
+}
+.ref button {
+  gap: 6px;
+}
+.ref button svg:last-child {
+  width: 13px;
+}
+.ref button:hover {
+  text-decoration: underline;
+}
+#date {
+  color: var(--muted);
+  font-size: 12px;
+}
+.good {
+  color: var(--teal);
+}
+.bad {
+  color: #b4432e;
+}
+#issues p {
+  background: #ffebdf;
+  color: #8a3021;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+}
+.summary,
+.panel,
+dialog {
+  box-shadow:
+    0 2px 5px #172b4005,
+    0 1px 2px #182e4104;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: white;
+  min-width: 0;
+  overflow: hidden;
+}
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  background: var(--border);
+}
+.Clear {
+  --tone: #047560;
+  --dot: #13917c;
+  --tint: #e5f6ef;
+}
+.Changed,
+.Unreadable {
+  --tone: #ae3c28;
+  --dot: #d9583e;
+  --tint: #ffede8;
+}
+.Missing,
+.Reference {
+  --tone: #ad2742;
+  --dot: #c63756;
+  --tint: #fce7ee;
+}
+.Custody,
+.Unlisted {
+  --tone: #935812;
+  --dot: #cc820e;
+  --tint: #fff3d9;
+}
+.Lineage {
+  --tone: #5843a9;
+  --dot: #7863c7;
+  --tint: #f0edff;
+}
+.metric {
+  background: white;
+  flex: 1 1 168px;
+  padding: 21px 12px 21px 25px;
+  gap: 15px;
+  text-align: left;
+  justify-content: flex-start;
+}
+.metric:hover:not(:disabled),
+.metric[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--tint) 42%, white);
+}
+.metric[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--dot);
+}
+.metric:disabled {
+  opacity: 1;
+}
+.glyph,
+.fileicon {
+  background: var(--tint);
+  color: var(--tone);
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.glyph svg {
+  width: 23px;
+  height: 23px;
+}
+.stat {
+  display: grid;
+  gap: 2px;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stat strong {
+  color: var(--ink);
+  font-weight: 660;
+  font-size: 29px;
+  line-height: 1.1;
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 20px;
+  margin: 20px 0 15px;
+  align-items: start;
+}
+.control {
+  padding: 16px 19px;
+  gap: 12px;
+}
+#switch {
+  background: #f0f4f6;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 9px;
+}
+#switch button {
+  border-radius: 7px;
+  padding: 8px 11px;
+  color: #556679;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#switch span {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #e1e8ed;
+  color: #465564;
+}
+#switch button[aria-pressed="true"] {
+  color: #173342;
+  background: white;
+  box-shadow:
+    0 1px 3px #0f293621,
+    0 0 0 1px #14263808;
+}
+#switch [aria-pressed="true"] span {
+  background: #e0f4ef;
+  color: #006d5b;
+}
+.search {
+  border: 1px solid #d8e0e7;
+  border-radius: 8px;
+  position: relative;
+  width: 34%;
+  max-width: 220px;
+  min-width: 120px;
+}
+#glass {
+  left: 12px;
+  color: #7d8d9a;
+  position: absolute;
+  pointer-events: none;
+  display: flex;
+}
+.search input {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  font-size: 13px;
+  padding: 10px 6px 10px 36px;
+  border-radius: 8px;
+}
+input::placeholder {
+  color: #69788a;
+}
+.grid {
+  display: grid;
+  align-items: center;
+  gap: 9px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(116px, 1fr) 16px;
+  padding: 0 20px;
+  justify-items: start;
+}
+.tablehead {
+  background: var(--soft);
+  border-block: 1px solid #e5eaee;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-weight: 650;
+  font-size: 10.5px;
+  line-height: 38px;
+  letter-spacing: 1.1px;
+}
+.tablehead button {
+  letter-spacing: inherit;
+  text-transform: inherit;
+  gap: 5px;
+}
+.tablehead svg {
+  width: 13px;
+}
+.rows {
+  position: relative;
+  max-height: 496px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c9d3db transparent;
+}
+.row {
+  min-height: 62px;
+  padding-block: 9px;
+  width: 100%;
+  border-bottom: 1px solid #ebeff2;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 400;
+}
+.row:hover {
+  background: #f6fafb;
+}
+.row[aria-pressed="true"] {
+  background: #eaf7f4;
+  box-shadow: inset 3px 0 #07826f;
+}
+.row[aria-pressed="true"] .fileicon {
+  background: #d4efe9;
+  color: var(--teal);
+}
+.row > .ic {
+  color: #9caab7;
+}
+.row[aria-pressed="true"] > .ic {
+  color: var(--teal);
+}
+.key {
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.fileicon {
+  width: 32px;
+  height: 35px;
+  background: #f0f4f7;
+  color: #51697a;
+  border-radius: 8px;
+}
+.key strong {
+  font-size: 13px;
+  font-weight: 640;
+  letter-spacing: 0.1px;
+}
+.key small {
+  color: #677688;
+  display: block;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.category {
+  color: #46596b;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.badge {
+  gap: 6px;
+  color: var(--tone);
+  background: var(--tint);
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 610;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.badge i {
+  background: var(--dot);
+  width: 6px;
+  height: 6px;
+}
+.foot {
+  border-top: 1px solid var(--border);
+  padding: 14px 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.text,
+.foot button,
+.related button {
+  color: var(--teal);
+  font-size: 12px;
+}
+.text:hover,
+.foot button:hover:not(:disabled),
+.related button:hover {
+  text-decoration: underline;
+}
+.empty {
+  padding: 50px 20px;
+  color: var(--muted);
+  text-align: center;
+}
+#inspector {
+  scroll-margin: 14px;
+  outline: none;
+}
+.detail {
+  padding: 21px 23px 18px;
+}
+.line {
+  gap: 12px;
+}
+h2 {
+  font-weight: 670;
+  font-size: 22px;
+  letter-spacing: -0.55px;
+  line-height: 1.25;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.path {
+  font: 12px/1.5 var(--mono);
+  margin: 6px 0 15px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.reason {
+  align-items: flex-start;
+  gap: 11px;
+  border-radius: 9px;
+  padding: 12px 14px;
+  color: #34475a;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--tint) 72%, white);
+  overflow-wrap: anywhere;
+}
+.reason svg {
+  color: var(--tone);
+  margin-top: 1px;
+}
+.part {
+  padding: 17px 23px 18px;
+  border-top: 1px solid #e3e9ee;
+}
+h3,
+summary {
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.15px;
+}
+h3 {
+  margin-bottom: 14px;
+}
+h3 > .ic,
+summary > .ic {
+  color: #50697d;
+}
+.meta {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+.meta:not(.good, .bad) {
+  color: var(--muted);
+}
+.pair {
+  background: #f6f8fa;
+  border: 1px solid #e1e7ed;
+  border-radius: 9px;
+  padding: 0 12px;
+}
+.digest {
+  display: grid;
+  grid-template-columns: 65px 1fr 25px;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  font-size: 12px;
+  padding: 9px 0;
+  color: #52667a;
+}
+.digest + .digest {
+  border-top: 1px solid #e1e7ed;
+}
+code {
+  font: 12px/1.5 var(--mono);
+  color: #25384b;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.icon {
+  border-radius: 6px;
+  padding: 6px;
+  color: #54697b;
+}
+.icon:hover {
+  background: #e3ecee;
+}
+.icon svg {
+  width: 15px;
+  height: 15px;
+}
+.test {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.test svg {
+  width: 14px;
+}
+#result:not(:empty) {
+  background: var(--soft);
+  padding: 12px;
+  font-size: 13px;
+  border-radius: 9px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.nodes {
+  margin-top: 8px;
+}
+.node {
+  display: grid;
+  background: #fff;
+  padding: 10px 4px;
+  gap: 4px;
+  border: 1px solid #d6dfe5;
+  border-radius: 8px;
+  flex: 1;
+  justify-content: stretch;
+  text-align: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.node[aria-current="true"] {
+  border: 1px solid var(--dot);
+  background: color-mix(in srgb, var(--tint) 56%, white);
+}
+.node:hover {
+  box-shadow: inset 0 0 0 1px var(--dot);
+}
+.node strong {
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.node small {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--tone);
+}
+.connector {
+  position: relative;
+  height: 1.5px;
+  background: #9aaabc;
+  width: clamp(16px, 2vw, 41px);
+}
+.connector .ic {
+  position: absolute;
+  right: -6px;
+  top: -8px;
+  color: #81909d;
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary > .ic:last-child {
+  margin-left: auto;
+}
+.meta + .ic:last-child {
+  margin-left: 0;
+}
+details[open] > summary > .ic:last-child {
+  transform: rotate(180deg);
+}
+.part p,
+dialog p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 12px 0 3px;
+  overflow-wrap: anywhere;
+}
+.related {
+  margin-top: 12px;
+}
+.related summary,
+.event summary {
+  font-size: 12px;
+  color: var(--teal);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.related div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+}
+.related button {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  padding: 5px 9px;
+  overflow-wrap: anywhere;
+}
+ol {
+  padding: 0 0 0 7px;
+  list-style: none;
+  margin: 15px 0 0;
+}
+li {
+  padding: 1px 0 14px 17px;
+  border-left: 1px solid #ccd9dc;
+  position: relative;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+li:before {
+  content: "";
+  display: block;
+  position: absolute;
+  left: -5px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 100%;
+  background: #1f9981;
+}
+li strong {
+  margin-right: 6px;
+}
+time {
+  display: block;
+  font: 11.5px/1.5 var(--mono);
+  margin-block: 3px;
+  color: var(--muted);
+}
+.notice,
+footer {
+  color: var(--muted);
+  font-size: 12px;
+  gap: 8px;
+  align-items: flex-start;
+}
+.notice {
+  padding: 4px 0;
+}
+footer {
+  margin: 19px 0 0;
+  padding: 16px 0 25px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+}
+dialog {
+  padding: 25px;
+  width: min(92vw, 550px);
+  max-height: 85vh;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #11253975;
+}
+#toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--night);
+  color: white;
+  padding: 11px 18px;
+  border-radius: 9px;
+  z-index: 5;
+}
+#printview {
+  display: none;
+}
+@media (max-width: 1150px) {
+  .bound {
+    width: 94vw;
+  }
+  .metric {
+    padding-left: 14px;
+    gap: 10px;
+    flex-basis: 148px;
+  }
+  .glyph {
+    width: 36px;
+    height: 36px;
+  }
+  .split {
+    gap: 14px;
+    grid-template-columns: 1.05fr 1fr;
+  }
+  .grid {
+    padding-inline: 15px;
+  }
+  .detail,
+  .part {
+    padding-inline: 17px;
+  }
+  .control {
+    padding: 14px;
+    gap: 8px;
+  }
+  #switch button {
+    padding: 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .node small {
+    font-size: 10px;
+  }
+  .digest {
+    grid-template-columns: 55px 1fr 25px;
+  }
+}
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .bound {
+    width: 92vw;
+  }
+  .rows {
+    max-height: 310px;
+  }
+  .metric {
+    flex-basis: 110px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 15px;
+    position: relative;
+  }
+  .glyph {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    right: 12px;
+    top: 14px;
+    border-radius: 8px;
+  }
+  .glyph svg {
+    width: 17px;
+    height: 17px;
+  }
+  .stat {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .stat strong {
+    font-size: 24px;
+  }
+  .search {
+    width: 38%;
+  }
+  .intro {
+    margin: 22px 0 16px;
+  }
+  .local {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .bound {
+    width: 93vw;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 8px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  .bar {
+    min-height: 60px;
+  }
+  .tools button {
+    font-size: 11px;
+    gap: 5px;
+    padding: 7px 9px;
+  }
+  .tools {
+    gap: 7px;
+  }
+  .tools svg {
+    width: 14px;
+  }
+  .intro {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .case {
+    font-size: 10px;
+  }
+  .ref {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+  .ref button,
+  #date {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .metric {
+    flex: 1 1 30%;
+    padding: 12px;
+  }
+  .summary {
+    border-radius: 11px;
+  }
+  .split {
+    margin-top: 12px;
+  }
+  .glyph {
+    width: 23px;
+    height: 23px;
+    top: 12px;
+    right: 10px;
+  }
+  .glyph svg {
+    width: 15px;
+  }
+  .stat {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .stat strong {
+    font-size: 21px;
+  }
+  .control {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 10px;
+  }
+  .search {
+    max-width: none;
+    width: 100%;
+  }
+  #switch {
+    width: 100%;
+  }
+  #switch button {
+    flex: 1;
+    font-size: 13px;
+  }
+  .grid {
+    padding-inline: 12px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) 106px 12px;
+    gap: 5px;
+  }
+  .fileicon {
+    display: none;
+  }
+  .key strong {
+    font-size: 12px;
+  }
+  .category {
+    font-size: 12px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 5px 7px;
+    gap: 5px;
+  }
+  .foot {
+    padding: 12px;
+  }
+  .node small {
+    font-size: 10px;
+  }
+  .node strong {
+    font-size: 11.5px;
+  }
+  .digest {
+    grid-template-columns: 1fr 26px;
+    gap: 4px;
+  }
+  .digest span {
+    grid-column: 1/-1;
+    font-weight: 600;
+  }
+  .detail,
+  .part {
+    padding: 16px;
+  }
+  .line {
+    gap: 8px;
+  }
+  h2 {
+    font-size: 20px;
+  }
+  .path {
+    font-size: 11px;
+  }
+  .reason {
+    font-size: 12px;
+  }
+  h3,
+  summary {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .meta {
+    font-size: 11px;
+  }
+}
+@media (max-width: 430px) {
+  .tools button {
+    font-size: 0;
+    gap: 0;
+    padding: 9px;
+  }
+  .tools svg {
+    width: 17px;
+    height: 17px;
+  }
+  .bound {
+    width: 94vw;
+  }
+  .intro {
+    margin-top: 18px;
+  }
+  .metric {
+    padding: 10px;
+  }
+  .tablehead {
+    font-size: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .case {
+    letter-spacing: 0.8px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 106px 12px;
+  }
+  .category,
+  #second {
+    display: none;
+  }
+  .ref {
+    flex-wrap: wrap;
+  }
+  .meta {
+    font-size: 10px;
+  }
+  .glyph {
+    display: none;
+  }
+  .stat {
+    font-size: 10.5px;
+  }
+  .part {
+    padding-inline: 12px;
+  }
+  .node strong {
+    font-size: 10px;
+  }
+}
+@media print {
+  @page {
+    margin: 15mm;
+  }
+  header,
+  .summary,
+  .split,
+  footer,
+  .icon,
+  #toast,
+  dialog {
+    display: none !important;
+  }
+  body,
+  .bound {
+    background: white;
+    width: 100%;
+    color: #111;
+  }
+  .intro {
+    margin: 0 0 1em;
+  }
+  .notice {
+    margin-bottom: 1em;
+  }
+  #printview {
+    display: block;
+  }
+  #printview article {
+    break-inside: avoid;
+    margin: 1em 0;
+    border-top: 1px solid #bbb;
+    padding-top: 1em;
+    overflow-wrap: anywhere;
+  }
+  .digest {
+    grid-template-columns: 75px 1fr;
+    min-height: 0;
+    padding: 3px 0;
+  }
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="bound bar">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="37" height="37" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path stroke="#6de0c5" d="M4 13V6Q4 4 6 4H13 M24 4H31Q33 4 33 6V13 M4 24V31Q4 33 6 33H13"/>
+          <path stroke="white" d="M25 25L35 35" stroke-width="3.4"/><circle cx="18" cy="18" r="10.2" stroke="white"/>
+          <path stroke="#6de0c5" d="M14 18l3 3 5-6"/>
+        </svg>Forensic Lens
+      </div>
+      <div class="tools">
+        <span class="local"><i></i>Offline report</span>
+        <button id="export" class="outline" data-icon="download">Export JSON</button>
+        <button id="print" class="paper" data-icon="printer">Print report</button>
+      </div>
+    </div>
+  </header>
+  <main class="bound">
+    <noscript>Enable JavaScript to explore this offline report or open brief.txt from the local audit folder.</noscript>
+    <div class="intro">
+      <div>
+        <div class="case"><span id="caseId"></span><b></b><span id="mode"></span></div>
+        <h1>Evidence review</h1>
+      </div>
+      <div class="ref">
+        <button id="reference" aria-haspopup="dialog"></button>
+        <div id="date"></div>
+      </div>
+    </div>
+    <div id="issues" role="alert"></div>
+    <section class="summary" aria-label="Filter by finding" id="summary"></section>
+    <div class="split">
+      <section class="panel register" aria-label="Evidence register">
+        <div class="control">
+          <div id="switch">
+            <button id="review">Needs review <span></span></button>
+            <button id="all">All files <span></span></button>
+          </div>
+          <label class="search"><span id="glass"></span><input id="search" type="search" placeholder="Find evidence" aria-label="Search by path, ID, source or digest"></label>
+        </div>
+        <div class="tablehead grid">
+          <button id="sort" aria-label="Sort by file">Evidence</button>
+          <span id="second">Source</span>
+          <span>Finding</span><span></span>
+        </div>
+        <div class="rows" id="rows"></div>
+        <div class="foot">
+          <span id="count" role="status"></span>
+          <button id="reset">Reset filters</button>
+        </div>
+      </section>
+      <section id="inspector" class="panel" tabindex="-1" aria-label="Selected record"></section>
+    </div>
+    <div class="notice" id="notice"></div>
+    <section id="printview"></section>
+    <footer><span id="version"></span><span>SHA-256 &nbsp; / &nbsp; Local verification</span></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="line"><h2 id="modalTitle">Reference checkpoint</h2><button class="icon" id="close" aria-label="Close" data-icon="x"></button></div>
+    <div id="body"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="application/json" id="report">{"anchor":{"expected":"76e8d18792947554c2e410ae2e89b74a4df1e5c974197cab07adb66737329d91","matched":true,"observed":"76e8d18792947554c2e410ae2e89b74a4df1e5c974197cab07adb66737329d91","subject":"Exercise manifest"},"case_id":"FL-035","created":"2026-12-31T00:50:33.101889Z","duplicates":{},"events":[],"issues":[],"manifest_sha256":"76e8d18792947554c2e410ae2e89b74a4df1e5c974197cab07adb66737329d91","mode":"Exercise","rows":[{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-01T10:07:00Z","hash":"3244f4be7440552ace3b908e60d266adb284c8c38c472df74c9b15350cea1f95","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-01T10:08:00Z","hash":"1d6b151ce1630d8eb94e2c0a9d2a1739a1d45f4d346fbdb6c315a20883f57516","holder":"Custodian","prev":"3244f4be7440552ace3b908e60d266adb284c8c38c472df74c9b15350cea1f95","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-01T10:09:00Z","hash":"ae26699b864b80eed9b22732c3489108af18ad6265d57e1d26e478c3d014ef3d","holder":"Verifier","prev":"1d6b151ce1630d8eb94e2c0a9d2a1739a1d45f4d346fbdb6c315a20883f57516","seq":3}],"expected":"7803250a955f472ea434017d0bf4c7d0c40c739bd44411aee24b159bea9764da","expected_size":null,"file":"records/E-101-01.json","finding":"Clear","group":"PS-101","head":"ae26699b864b80eed9b22732c3489108af18ad6265d57e1d26e478c3d014ef3d","id":"E-101-01","lineage":"Origin","note":"Build register lists the approved release.","observed":"7803250a955f472ea434017d0bf4c7d0c40c739bd44411aee24b159bea9764da","parent":null,"root":"E-101-01","size":201,"source":"Release"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":1,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-01T10:13:00Z","hash":"508b90a5fc23460083c3e4277f80ab52c1872ca31a8424aa3deae39cab7217b4","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-01T10:14:00Z","hash":"b0e510d2733a8a71c3662d632e33fb9dc1a23506d2f650cf6320e67e5bd8322b","holder":"Custodian","prev":"508b90a5fc23460083c3e4277f80ab52c1872ca31a8424aa3deae39cab7217b4","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-01T10:15:00Z","hash":"f11190791de3120030e3375770f6b7c7f659777aa594bead2c06a8d0c101467e","holder":"Verifier","prev":"b0e510d2733a8a71c3662d632e33fb9dc1a23506d2f650cf6320e67e5bd8322b","seq":3}],"expected":"6044752907627eb1e985e53a4f1ff0604262f140dae4d76b0de30c1df961d048","expected_size":null,"file":"records/E-101-02.json","finding":"Clear","group":"PS-101","head":"f11190791de3120030e3375770f6b7c7f659777aa594bead2c06a8d0c101467e","id":"E-101-02","lineage":"Derived","note":"Summary copied from E-101-01. No new observation.","observed":"6044752907627eb1e985e53a4f1ff0604262f140dae4d76b0de30c1df961d048","parent":"E-101-01","root":"E-101-01","size":214,"source":"Release"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-01T10:19:00Z","hash":"170e84e7af4dad2a4de783a48b637cd76eee5e715052f341fac288607a6637d3","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-01T10:20:00Z","hash":"faef943d0ecd9b9b8513d75e05885969a2558f101c40348ebfbb3bbd8c49d1b6","holder":"Custodian","prev":"170e84e7af4dad2a4de783a48b637cd76eee5e715052f341fac288607a6637d3","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-01T10:21:00Z","hash":"117175259a7e5bfeb7da6f02b3e906e4f8fc90f9d3e7365f1ec23c028c9430e3","holder":"Verifier","prev":"faef943d0ecd9b9b8513d75e05885969a2558f101c40348ebfbb3bbd8c49d1b6","seq":3}],"expected":"299d81e36e4d073da5c5c0af385086b10d4adf6416da46d1bb18f4176659c796","expected_size":null,"file":"records/E-101-03.json","finding":"Clear","group":"PS-101","head":"117175259a7e5bfeb7da6f02b3e906e4f8fc90f9d3e7365f1ec23c028c9430e3","id":"E-101-03","lineage":"Origin","note":"Inventory contains the approved build.","observed":"299d81e36e4d073da5c5c0af385086b10d4adf6416da46d1bb18f4176659c796","parent":null,"root":"E-101-03","size":199,"source":"Inventory"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-01T10:25:00Z","hash":"25a5c06b61d55d821e4b1dbde75e7013e2f2f3c69691e3a7b7665b7c8ec18d58","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-01T10:26:00Z","hash":"85b0a97a77057a7356a8d5dfd0ba8e37d0d798fd0729fd10ed2e1135bed1f8ef","holder":"Custodian","prev":"25a5c06b61d55d821e4b1dbde75e7013e2f2f3c69691e3a7b7665b7c8ec18d58","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-01T10:27:00Z","hash":"f53a7caebfa1b4b14c58aa4e08e48cac84b15d638f806cd848ca2aa62c9ff30a","holder":"Verifier","prev":"85b0a97a77057a7356a8d5dfd0ba8e37d0d798fd0729fd10ed2e1135bed1f8ef","seq":3}],"expected":"c005a5c8fca3650a830bf6debcaf0dccd258ded71d1108de1de92910a65e006f","expected_size":null,"file":"records/E-101-04.json","finding":"Clear","group":"PS-101","head":"f53a7caebfa1b4b14c58aa4e08e48cac84b15d638f806cd848ca2aa62c9ff30a","id":"E-101-04","lineage":"Origin","note":"The independent acceptance check passed.","observed":"c005a5c8fca3650a830bf6debcaf0dccd258ded71d1108de1de92910a65e006f","parent":null,"root":"E-101-04","size":198,"source":"Retest"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-01T10:31:00Z","hash":"5b55396b4f97455bdf46b802e8af6857799f861b9bb258620008e6602a6504c4","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-01T10:32:00Z","hash":"9d2258a73caeaa0f140d90f796a11e56e806ea17343fd91eed2dc27949e9e6c6","holder":"Custodian","prev":"5b55396b4f97455bdf46b802e8af6857799f861b9bb258620008e6602a6504c4","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-01T10:33:00Z","hash":"b086ecc24081b0d31e1fdf2623d80f1c51c23c9f7b7a05a6f55a01c09454a85e","holder":"Verifier","prev":"9d2258a73caeaa0f140d90f796a11e56e806ea17343fd91eed2dc27949e9e6c6","seq":3}],"expected":"f86a76e70e0bca7c1088511943b32a8a8e790f052295431a191c8c81ffe3744b","expected_size":null,"file":"records/E-101-05.json","finding":"Clear","group":"PS-101","head":"b086ecc24081b0d31e1fdf2623d80f1c51c23c9f7b7a05a6f55a01c09454a85e","id":"E-101-05","lineage":"Origin","note":"The release owner reports a completed update.","observed":"f86a76e70e0bca7c1088511943b32a8a8e790f052295431a191c8c81ffe3744b","parent":null,"root":"E-101-05","size":202,"source":"Owner"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-02T10:07:00Z","hash":"f311b0730f22cd02b0154614c0e038ca79f5504ef2e23a9773d0fee2604fa91a","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-02T10:08:00Z","hash":"aadb25690cb84043304ea58d3d467bfe19bf394a59dcbc0ed6f155397ab58c48","holder":"Custodian","prev":"f311b0730f22cd02b0154614c0e038ca79f5504ef2e23a9773d0fee2604fa91a","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-02T10:09:00Z","hash":"9f47b4c9ca6d46b63016bea59a1cb82c68ba788ba0d794d4a9129e27e94fb91a","holder":"Verifier","prev":"aadb25690cb84043304ea58d3d467bfe19bf394a59dcbc0ed6f155397ab58c48","seq":3}],"expected":"c9d9c417f0c938137f1fc40365dbc4ed7413dea4f0516cded80adcc3c6c07fae","expected_size":null,"file":"records/E-102-01.json","finding":"Clear","group":"PS-102","head":"9f47b4c9ca6d46b63016bea59a1cb82c68ba788ba0d794d4a9129e27e94fb91a","id":"E-102-01","lineage":"Origin","note":"The release owner reports a completed update.","observed":"c9d9c417f0c938137f1fc40365dbc4ed7413dea4f0516cded80adcc3c6c07fae","parent":null,"root":"E-102-01","size":202,"source":"Owner"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-02T10:13:00Z","hash":"c421d34b2508b2f78709567d8b1dd1bc733f2616ed5e0190dd98676eb4e750b0","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-02T10:14:00Z","hash":"5f1138d0ff655668ac43f05d0d71cd6ed921edb3c7a18d270123d66a8a371f21","holder":"Custodian","prev":"c421d34b2508b2f78709567d8b1dd1bc733f2616ed5e0190dd98676eb4e750b0","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-02T10:15:00Z","hash":"e9680e7f47ff8bd01c5411d791d15083285418acea65e1ca6e5380864466ae82","holder":"Verifier","prev":"5f1138d0ff655668ac43f05d0d71cd6ed921edb3c7a18d270123d66a8a371f21","seq":3}],"expected":"a6f704bb7e4ca9674a9ebffad2394bd1b97cea7d5944fe730cf8508daedb8602","expected_size":null,"file":"records/E-102-02.json","finding":"Clear","group":"PS-102","head":"e9680e7f47ff8bd01c5411d791d15083285418acea65e1ca6e5380864466ae82","id":"E-102-02","lineage":"Origin","note":"Inventory still shows the previous build.","observed":"a6f704bb7e4ca9674a9ebffad2394bd1b97cea7d5944fe730cf8508daedb8602","parent":null,"root":"E-102-02","size":202,"source":"Inventory"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-02T10:19:00Z","hash":"5e333a5e9ae693c473156f52ac34c3966d16c2bac96a2a4b69120b148118f23e","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-02T10:20:00Z","hash":"e1146df3616452ce777706e3f1e0eeda2f559b0c45670461ecc0f6358c7175d0","holder":"Custodian","prev":"5e333a5e9ae693c473156f52ac34c3966d16c2bac96a2a4b69120b148118f23e","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-02T10:21:00Z","hash":"8c7a98300a88f5e307f172ad8fe1edfd6d5383c7fbf5bd2cbd4bd26467d165b4","holder":"Verifier","prev":"e1146df3616452ce777706e3f1e0eeda2f559b0c45670461ecc0f6358c7175d0","seq":3}],"expected":"34a1f168c2a35b33605c6bc4a72467ca88d3e62f735e93ef757b0b1b8e30988c","expected_size":null,"file":"records/E-102-03.json","finding":"Clear","group":"PS-102","head":"8c7a98300a88f5e307f172ad8fe1edfd6d5383c7fbf5bd2cbd4bd26467d165b4","id":"E-102-03","lineage":"Origin","note":"Build register lists the approved release.","observed":"34a1f168c2a35b33605c6bc4a72467ca88d3e62f735e93ef757b0b1b8e30988c","parent":null,"root":"E-102-03","size":201,"source":"Release"},{"blocked_by":null,"content":"Changed","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-02T10:25:00Z","hash":"7e3842a62628b0467f53f3d51379da14eafb357d16e42fd89ed77332d42753fe","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-02T10:26:00Z","hash":"1eefd3c662e8c094efd19f255353acaed38dd0731f0a681fce3d2eed6e0311d8","holder":"Custodian","prev":"7e3842a62628b0467f53f3d51379da14eafb357d16e42fd89ed77332d42753fe","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-02T10:27:00Z","hash":"b54fff4e155f59a83160b68e5844fdb662e0df5ed54c5a71f6d76a1139bf4e32","holder":"Verifier","prev":"1eefd3c662e8c094efd19f255353acaed38dd0731f0a681fce3d2eed6e0311d8","seq":3}],"expected":"a61a6b039cc62f0caa757477d5ec2382500c5990c611ea61d1e658e12ce44e6b","expected_size":null,"file":"records/E-102-04.json","finding":"Changed","group":"PS-102","head":"b54fff4e155f59a83160b68e5844fdb662e0df5ed54c5a71f6d76a1139bf4e32","id":"E-102-04","lineage":"Origin","note":"","observed":"2a2f5b69c4275d959c36d9b04e69324fd8a4db98adacd4c0e4892fa074bbb74d","parent":null,"root":"E-102-04","size":199,"source":"Retest"},{"blocked_by":null,"content":"Matched","custody":"Missing","custody_error":"No custody log at custody/E-103-01.json","depth":0,"error":"","events":[],"expected":"a6235aef75b1b8f17401b2489c111e1f3307605986cc2e8e7e1fc7f1074e8054","expected_size":null,"file":"records/E-103-01.json","finding":"Custody","group":"PS-103","head":"85e1941a66cfac9c5df2de2226840507fb26ae7df60c16b905bc2a8a1c822977","id":"E-103-01","lineage":"Origin","note":"Inventory still shows the previous build.","observed":"a6235aef75b1b8f17401b2489c111e1f3307605986cc2e8e7e1fc7f1074e8054","parent":null,"root":"E-103-01","size":202,"source":"Inventory"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-03T10:13:00Z","hash":"d961d59b46e98085dcd7fe00531b608e8cb5535202a173ff188961bf9fb3bdbe","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-03T10:14:00Z","hash":"76663df1fbc50763c80e20ea7c6bb97ccc196bd31ce095b1e643a1e2af76745d","holder":"Custodian","prev":"d961d59b46e98085dcd7fe00531b608e8cb5535202a173ff188961bf9fb3bdbe","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-03T10:15:00Z","hash":"efdb1127d3af4600726962ae844cd51e9aae2695b3df7269e1bbffa6d415a3f4","holder":"Verifier","prev":"76663df1fbc50763c80e20ea7c6bb97ccc196bd31ce095b1e643a1e2af76745d","seq":3}],"expected":"4513d2b7fd2665f3b94f49d124dd9fb794899dae93d219a1af30fe65ab86f555","expected_size":null,"file":"records/E-103-02.json","finding":"Clear","group":"PS-103","head":"efdb1127d3af4600726962ae844cd51e9aae2695b3df7269e1bbffa6d415a3f4","id":"E-103-02","lineage":"Origin","note":"The release owner reports a completed update.","observed":"4513d2b7fd2665f3b94f49d124dd9fb794899dae93d219a1af30fe65ab86f555","parent":null,"root":"E-103-02","size":202,"source":"Owner"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":1,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-03T10:19:00Z","hash":"8ebfd4b0165f86aff2863253acf1584a9cb5c71ffe5575f029ae12fa9487f54f","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-03T10:20:00Z","hash":"57c521da9230685971fd729f3e22cab4ce04e0ffe1e24c905b41745021457c86","holder":"Custodian","prev":"8ebfd4b0165f86aff2863253acf1584a9cb5c71ffe5575f029ae12fa9487f54f","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-03T10:21:00Z","hash":"eb8fb32e1884dbddb89dd09346877eea54445c7e1099d1dca30bf3574ced6acd","holder":"Verifier","prev":"57c521da9230685971fd729f3e22cab4ce04e0ffe1e24c905b41745021457c86","seq":3}],"expected":"4a54f2913837589b00a5164a5e510d99a6b8c72afbb614dd2fb55d73cce3d1d5","expected_size":null,"file":"records/E-103-03.json","finding":"Clear","group":"PS-103","head":"eb8fb32e1884dbddb89dd09346877eea54445c7e1099d1dca30bf3574ced6acd","id":"E-103-03","lineage":"Derived","note":"Summary copied from E-103-02. No new observation.","observed":"4a54f2913837589b00a5164a5e510d99a6b8c72afbb614dd2fb55d73cce3d1d5","parent":"E-103-02","root":"E-103-02","size":212,"source":"Owner"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-03T10:25:00Z","hash":"a2ed62d44a31bb055aa67958db5568d7e1ed989a5e9630a6c0642b641496db8d","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-03T10:26:00Z","hash":"ece554a3c3f92fd3dbf4a7f363bb54d64d4f3d639202626f5e4bdd8ad0327790","holder":"Custodian","prev":"a2ed62d44a31bb055aa67958db5568d7e1ed989a5e9630a6c0642b641496db8d","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-03T10:27:00Z","hash":"56db195dfcb303874c5314f48c9a3514189853b034fbb1a6a05b910f728f5d65","holder":"Verifier","prev":"ece554a3c3f92fd3dbf4a7f363bb54d64d4f3d639202626f5e4bdd8ad0327790","seq":3}],"expected":"ad569ea456f2ee37ca6b7198dc0f3821a58a0e7e9e7ab2be495110f2e6e257e2","expected_size":null,"file":"records/E-103-04.json","finding":"Clear","group":"PS-103","head":"56db195dfcb303874c5314f48c9a3514189853b034fbb1a6a05b910f728f5d65","id":"E-103-04","lineage":"Origin","note":"The independent acceptance check failed.","observed":"ad569ea456f2ee37ca6b7198dc0f3821a58a0e7e9e7ab2be495110f2e6e257e2","parent":null,"root":"E-103-04","size":198,"source":"Retest"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-04T10:07:00Z","hash":"46934fcb95397e7ea75e4fa1611d9035fb52009abaae2c79e62bebfcdbc8d57e","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-04T10:08:00Z","hash":"fd7ce50ca1220d150e19c7a1c56a980002e0862759462f1cd7c4a146a2429f44","holder":"Custodian","prev":"46934fcb95397e7ea75e4fa1611d9035fb52009abaae2c79e62bebfcdbc8d57e","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-04T10:09:00Z","hash":"9d2c527a8bc4125dacd61f2d94ed21f686bc4ccd26b9b31d8d874630f9294bd0","holder":"Verifier","prev":"fd7ce50ca1220d150e19c7a1c56a980002e0862759462f1cd7c4a146a2429f44","seq":3}],"expected":"2fd57a2a5e1f1dcd70a14656757f3f1d1299e9803abbc8785872d81be8e9a3bc","expected_size":null,"file":"records/E-104-01.json","finding":"Clear","group":"PS-104","head":"9d2c527a8bc4125dacd61f2d94ed21f686bc4ccd26b9b31d8d874630f9294bd0","id":"E-104-01","lineage":"Origin","note":"Build register lists the approved release.","observed":"2fd57a2a5e1f1dcd70a14656757f3f1d1299e9803abbc8785872d81be8e9a3bc","parent":null,"root":"E-104-01","size":201,"source":"Release"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":1,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-04T10:13:00Z","hash":"a4b588df845427afc44288121eab588b1b71ae602fa3a0a2688e01703c0fc57f","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-04T10:14:00Z","hash":"c291ec045db907ec6810d4e58c79083c20215a8887f649695ccaeca1e19b4d52","holder":"Custodian","prev":"a4b588df845427afc44288121eab588b1b71ae602fa3a0a2688e01703c0fc57f","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-04T10:15:00Z","hash":"d186a08f664d814616122a4f851214776f420c84a11a03f9c7e632ec9b613b5c","holder":"Verifier","prev":"c291ec045db907ec6810d4e58c79083c20215a8887f649695ccaeca1e19b4d52","seq":3}],"expected":"4ee7660e852d766f23e7935115561db2b070c30e08ef4e5d8d16b19d38878efa","expected_size":null,"file":"records/E-104-02.json","finding":"Clear","group":"PS-104","head":"d186a08f664d814616122a4f851214776f420c84a11a03f9c7e632ec9b613b5c","id":"E-104-02","lineage":"Derived","note":"Summary copied from E-104-01. No new observation.","observed":"4ee7660e852d766f23e7935115561db2b070c30e08ef4e5d8d16b19d38878efa","parent":"E-104-01","root":"E-104-01","size":214,"source":"Release"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-04T10:19:00Z","hash":"3db5fb63b2323e7491dc4cdb05a13adbacf2967aa7468722a518f80a569701cd","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-04T10:20:00Z","hash":"c42d5ae2f663f5e385d39f74458ede136679a73e637b3ccfce814d415485c315","holder":"Custodian","prev":"3db5fb63b2323e7491dc4cdb05a13adbacf2967aa7468722a518f80a569701cd","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-04T10:21:00Z","hash":"7fc1217d629b115684736bc007e59a4d1cee4d4c010de60c745653a455c67409","holder":"Verifier","prev":"c42d5ae2f663f5e385d39f74458ede136679a73e637b3ccfce814d415485c315","seq":3}],"expected":"0b08619a890de1b4831f56ede37cc26a8a66e06f8457cd833a29cf0f1e6c2392","expected_size":null,"file":"records/E-104-03.json","finding":"Clear","group":"PS-104","head":"7fc1217d629b115684736bc007e59a4d1cee4d4c010de60c745653a455c67409","id":"E-104-03","lineage":"Origin","note":"Inventory contains the approved build.","observed":"0b08619a890de1b4831f56ede37cc26a8a66e06f8457cd833a29cf0f1e6c2392","parent":null,"root":"E-104-03","size":199,"source":"Inventory"},{"blocked_by":null,"content":"Matched","custody":"Broken","custody_error":"Event 3 digest differs from the sealed custody head","depth":0,"error":"","events":[],"expected":"a8d7a4d6bdb7d9e3161ab3c78b363b2e472d55cfaf3ebf19961466bf06be506a","expected_size":null,"file":"records/E-104-04.json","finding":"Custody","group":"PS-104","head":"19ed9b5fd4a3659a3608904ff4a09c8bca347a038de0204c6333bfde6d3852f5","id":"E-104-04","lineage":"Origin","note":"The independent acceptance check failed.","observed":"a8d7a4d6bdb7d9e3161ab3c78b363b2e472d55cfaf3ebf19961466bf06be506a","parent":null,"root":"E-104-04","size":198,"source":"Retest"},{"blocked_by":null,"content":"Changed","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-05T10:07:00Z","hash":"153ceb3b09ab58471b9b21aa769e1894d2d26cc77b6ebd86c5a484ccc1354b5a","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-05T10:08:00Z","hash":"1782391bef98930df67d37539e40f917ae32053a242e46c408776fa07c77fd8e","holder":"Custodian","prev":"153ceb3b09ab58471b9b21aa769e1894d2d26cc77b6ebd86c5a484ccc1354b5a","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-05T10:09:00Z","hash":"6c073ac07d8eda0f39b9c7e946214fecdaf80779b9e4fd9f5944ce02335e143b","holder":"Verifier","prev":"1782391bef98930df67d37539e40f917ae32053a242e46c408776fa07c77fd8e","seq":3}],"expected":"c242d91f517195b03ee780fbf1dabcefbdbc7be942d78b080fb4513807edf3a3","expected_size":null,"file":"records/E-105-01.json","finding":"Changed","group":"PS-105","head":"6c073ac07d8eda0f39b9c7e946214fecdaf80779b9e4fd9f5944ce02335e143b","id":"E-105-01","lineage":"Origin","note":"","observed":"6c792b7bf6597227f30c4b1a2b60d8371fea9a44f7a8a7daa57507f798c94caf","parent":null,"root":"E-105-01","size":202,"source":"Release"},{"blocked_by":"E-105-01","content":"Matched","custody":"Valid","custody_error":"","depth":1,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-05T10:13:00Z","hash":"16d7474f52a026431adc321d15a677f36fa630828fc88c1dce46d13caafd1e92","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-05T10:14:00Z","hash":"cd5f8f671d710cc21ac8fa54c0e6f4a5e071b06c1af75e4e4e4708930fee832f","holder":"Custodian","prev":"16d7474f52a026431adc321d15a677f36fa630828fc88c1dce46d13caafd1e92","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-05T10:15:00Z","hash":"d50b3df41c1a172b65ce232437882244c0ebfea99c1ca41e2a378b666d169e98","holder":"Verifier","prev":"cd5f8f671d710cc21ac8fa54c0e6f4a5e071b06c1af75e4e4e4708930fee832f","seq":3}],"expected":"383605030edfa92b6ce32a7a8e8d535b24e408296536a2176a5a4ea924a74db1","expected_size":null,"file":"records/E-105-02.json","finding":"Lineage","group":"PS-105","head":"d50b3df41c1a172b65ce232437882244c0ebfea99c1ca41e2a378b666d169e98","id":"E-105-02","lineage":"Blocked","note":"Summary copied from E-105-01. No new observation.","observed":"383605030edfa92b6ce32a7a8e8d535b24e408296536a2176a5a4ea924a74db1","parent":"E-105-01","root":"E-105-01","size":214,"source":"Release"},{"blocked_by":"E-105-01","content":"Matched","custody":"Valid","custody_error":"","depth":2,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-05T10:19:00Z","hash":"d95fdf43c31b98ad0cff7310cb9134f6c7d38a341f06d8c402a402737f29bc65","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-05T10:20:00Z","hash":"c1587b199f90539dd3763afe9968ff84c220046d72f809740c8799f6b427dc5d","holder":"Custodian","prev":"d95fdf43c31b98ad0cff7310cb9134f6c7d38a341f06d8c402a402737f29bc65","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-05T10:21:00Z","hash":"5f553219c98164fc54610d076e4af879c3f7df9223054cd376fb90be7550d816","holder":"Verifier","prev":"c1587b199f90539dd3763afe9968ff84c220046d72f809740c8799f6b427dc5d","seq":3}],"expected":"64d29770e737e6f7e139038b6d79ec205b6354ecd556080fb46b419ece10cb09","expected_size":null,"file":"records/E-105-03.json","finding":"Lineage","group":"PS-105","head":"5f553219c98164fc54610d076e4af879c3f7df9223054cd376fb90be7550d816","id":"E-105-03","lineage":"Blocked","note":"Summary copied from E-105-02. No new observation.","observed":"64d29770e737e6f7e139038b6d79ec205b6354ecd556080fb46b419ece10cb09","parent":"E-105-02","root":"E-105-01","size":214,"source":"Release"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-05T10:25:00Z","hash":"08f2691c2b7dcbdca1509bbd156d02fe9ab9f3169c27c837898c9955618c499b","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-05T10:26:00Z","hash":"1fc6fa036295878949b52136fdc004b4f9fa2d4ff9256c9c6c2db88330475259","holder":"Custodian","prev":"08f2691c2b7dcbdca1509bbd156d02fe9ab9f3169c27c837898c9955618c499b","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-05T10:27:00Z","hash":"7499daf6f8573969a7a522c1f4a9da7a9f4b44a2aff87072297ed1c3239f4bdc","holder":"Verifier","prev":"1fc6fa036295878949b52136fdc004b4f9fa2d4ff9256c9c6c2db88330475259","seq":3}],"expected":"16b6ce8a20b9ab750738354c329df51d1b5a6532310e3dd7922ee2f20ce6f0e1","expected_size":null,"file":"records/E-105-04.json","finding":"Clear","group":"PS-105","head":"7499daf6f8573969a7a522c1f4a9da7a9f4b44a2aff87072297ed1c3239f4bdc","id":"E-105-04","lineage":"Origin","note":"The release owner reports a pending update.","observed":"16b6ce8a20b9ab750738354c329df51d1b5a6532310e3dd7922ee2f20ce6f0e1","parent":null,"root":"E-105-04","size":200,"source":"Owner"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-05T10:31:00Z","hash":"ef690e15420e66cde480d0f197aeded1b998a77c62ab66c345ca6c58062c36a1","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-05T10:32:00Z","hash":"ba29da6cd90b2d1a2847b5f933e38789d3b92162fe45f2df5e285ec5fd53e5b3","holder":"Custodian","prev":"ef690e15420e66cde480d0f197aeded1b998a77c62ab66c345ca6c58062c36a1","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-05T10:33:00Z","hash":"5bc168161c120de393b8d541879f1a7ae087a916c29723ee9a0a71c79a1eaf8d","holder":"Verifier","prev":"ba29da6cd90b2d1a2847b5f933e38789d3b92162fe45f2df5e285ec5fd53e5b3","seq":3}],"expected":"72b4f602e9f8f33a8ca23b4ba587c5f5e599c910097c8077fd8213c95c117d8c","expected_size":null,"file":"records/E-105-05.json","finding":"Clear","group":"PS-105","head":"5bc168161c120de393b8d541879f1a7ae087a916c29723ee9a0a71c79a1eaf8d","id":"E-105-05","lineage":"Origin","note":"Inventory still shows the previous build.","observed":"72b4f602e9f8f33a8ca23b4ba587c5f5e599c910097c8077fd8213c95c117d8c","parent":null,"root":"E-105-05","size":202,"source":"Inventory"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-06T10:07:00Z","hash":"010d8c0103bed6abe27708644f7a5c2ec82d42e3b95ffb2ffbd8885f758a3084","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-06T10:08:00Z","hash":"743c88e30f649dcae243fcf869447e79c3a4dc4c2ed1f3d65adca84d6537e55b","holder":"Custodian","prev":"010d8c0103bed6abe27708644f7a5c2ec82d42e3b95ffb2ffbd8885f758a3084","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-06T10:09:00Z","hash":"1c5b41d7b81927dd620fc3d899eaecbef9b3ecbd5c7f2ae106aa3c14285c64d1","holder":"Verifier","prev":"743c88e30f649dcae243fcf869447e79c3a4dc4c2ed1f3d65adca84d6537e55b","seq":3}],"expected":"d73e957fa8dc930e2e5117825abb0b41112437273db45d4876c7619604f637f5","expected_size":null,"file":"records/E-106-01.json","finding":"Clear","group":"PS-106","head":"1c5b41d7b81927dd620fc3d899eaecbef9b3ecbd5c7f2ae106aa3c14285c64d1","id":"E-106-01","lineage":"Origin","note":"The release owner reports a completed update.","observed":"d73e957fa8dc930e2e5117825abb0b41112437273db45d4876c7619604f637f5","parent":null,"root":"E-106-01","size":202,"source":"Owner"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":1,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-06T10:13:00Z","hash":"d26ba84e71c8e644008f1dbaa5ac275917221767dced35563095d60f4c9534d8","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-06T10:14:00Z","hash":"37f09ebf16d3903856dce83292a1079890bb51683938b54f44e2911e50524a65","holder":"Custodian","prev":"d26ba84e71c8e644008f1dbaa5ac275917221767dced35563095d60f4c9534d8","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-06T10:15:00Z","hash":"f658d6843ebb0f1b11231dc29bed42db14b6d8ad244b0de5a99dbe27566b87ac","holder":"Verifier","prev":"37f09ebf16d3903856dce83292a1079890bb51683938b54f44e2911e50524a65","seq":3}],"expected":"7100ee4d366603ad18b05f18815337e85dbacb6d7e964034b3fabbc1df7e93e7","expected_size":null,"file":"records/E-106-02.json","finding":"Clear","group":"PS-106","head":"f658d6843ebb0f1b11231dc29bed42db14b6d8ad244b0de5a99dbe27566b87ac","id":"E-106-02","lineage":"Derived","note":"Summary copied from E-106-01. No new observation.","observed":"7100ee4d366603ad18b05f18815337e85dbacb6d7e964034b3fabbc1df7e93e7","parent":"E-106-01","root":"E-106-01","size":212,"source":"Owner"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":2,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-06T10:19:00Z","hash":"135c913464ac71b8dbb0a6d9525fb84af9f25f296caeb804822007e13ea18603","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-06T10:20:00Z","hash":"fae9961a82a1aec348211016734d5f57669559a6d249a1ac97dc58b0e70b668a","holder":"Custodian","prev":"135c913464ac71b8dbb0a6d9525fb84af9f25f296caeb804822007e13ea18603","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-06T10:21:00Z","hash":"de2e6b2dd7398fbf1fa4103df79e8b31b235cd365bdc3cf770c2088070229cbb","holder":"Verifier","prev":"fae9961a82a1aec348211016734d5f57669559a6d249a1ac97dc58b0e70b668a","seq":3}],"expected":"8f67ae5d76f862b433c92d24aaf92fda22c822476070e36e3c7b47471b85ce8d","expected_size":null,"file":"records/E-106-03.json","finding":"Clear","group":"PS-106","head":"de2e6b2dd7398fbf1fa4103df79e8b31b235cd365bdc3cf770c2088070229cbb","id":"E-106-03","lineage":"Derived","note":"Summary copied from E-106-02. No new observation.","observed":"8f67ae5d76f862b433c92d24aaf92fda22c822476070e36e3c7b47471b85ce8d","parent":"E-106-02","root":"E-106-01","size":212,"source":"Owner"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":1,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-06T10:25:00Z","hash":"c5c41ca5de8bde9d7d99bc5eb9d7836f1a06e887dbebde22384c5e7bec02e06d","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-06T10:26:00Z","hash":"091de48ecd7e3b0dc57a6eb5c4aacae791980efd15dc7594c77424ecf0af7c5e","holder":"Custodian","prev":"c5c41ca5de8bde9d7d99bc5eb9d7836f1a06e887dbebde22384c5e7bec02e06d","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-06T10:27:00Z","hash":"2ae14592d11dfd2b93fe57a28063a93e2bce9eaade120638dcc1745771480ca5","holder":"Verifier","prev":"091de48ecd7e3b0dc57a6eb5c4aacae791980efd15dc7594c77424ecf0af7c5e","seq":3}],"expected":"0d63878dfce3ef04ed6e0cb3646986858c9a23cb904c946974bf4e5e0b6acf50","expected_size":null,"file":"records/E-106-04.json","finding":"Clear","group":"PS-106","head":"2ae14592d11dfd2b93fe57a28063a93e2bce9eaade120638dcc1745771480ca5","id":"E-106-04","lineage":"Derived","note":"Summary copied from E-106-01. No new observation.","observed":"0d63878dfce3ef04ed6e0cb3646986858c9a23cb904c946974bf4e5e0b6acf50","parent":"E-106-01","root":"E-106-01","size":212,"source":"Owner"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-06T10:31:00Z","hash":"67b984207fd2f05bcd4e1b479f2cf2c0b34843383cccb4b10bfc35b26afc8cf2","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-06T10:32:00Z","hash":"454393cf6e7953b5bb7b7c07ac509601b323ef22160ee847be83fc8f071acd1f","holder":"Custodian","prev":"67b984207fd2f05bcd4e1b479f2cf2c0b34843383cccb4b10bfc35b26afc8cf2","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-06T10:33:00Z","hash":"aa9573c93b3d5f31592c4f671ccff800c9c4b468a0ba4f89ade5432c9ea69513","holder":"Verifier","prev":"454393cf6e7953b5bb7b7c07ac509601b323ef22160ee847be83fc8f071acd1f","seq":3}],"expected":"ee4bd6e6ac331fd78a228f4ff2b232e58a281af39f1310f2330790aa551f55f2","expected_size":null,"file":"records/E-106-05.json","finding":"Clear","group":"PS-106","head":"aa9573c93b3d5f31592c4f671ccff800c9c4b468a0ba4f89ade5432c9ea69513","id":"E-106-05","lineage":"Origin","note":"The independent acceptance check failed.","observed":"ee4bd6e6ac331fd78a228f4ff2b232e58a281af39f1310f2330790aa551f55f2","parent":null,"root":"E-106-05","size":198,"source":"Retest"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-07T10:07:00Z","hash":"57d605555826fb6178c783232f70eb90125c687d96aace802ec71da7779e43de","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-07T10:08:00Z","hash":"454cbaa15358a93d8093c93d8db9906257faf2268cb6bb14468025614adb015c","holder":"Custodian","prev":"57d605555826fb6178c783232f70eb90125c687d96aace802ec71da7779e43de","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-07T10:09:00Z","hash":"161514b289f255b5b8c4ef5f3ad3355039f592926a1291a65864136cebc86420","holder":"Verifier","prev":"454cbaa15358a93d8093c93d8db9906257faf2268cb6bb14468025614adb015c","seq":3}],"expected":"a97d55da7015817745d7ee33ba7bebb8c941b2d71fa34c17343fa5681a8aa6b0","expected_size":null,"file":"records/E-107-01.json","finding":"Clear","group":"PS-107","head":"161514b289f255b5b8c4ef5f3ad3355039f592926a1291a65864136cebc86420","id":"E-107-01","lineage":"Origin","note":"The independent acceptance check passed.","observed":"a97d55da7015817745d7ee33ba7bebb8c941b2d71fa34c17343fa5681a8aa6b0","parent":null,"root":"E-107-01","size":198,"source":"Retest"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-07T10:13:00Z","hash":"a1b458421f151d90d728b4124d1b6235ee99aac043fbd4f1b494b045e23e229a","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-07T10:14:00Z","hash":"2277bb89615d78ceb1086bc6b9b1a30796632f84edb5e102dc19623cd49dd44f","holder":"Custodian","prev":"a1b458421f151d90d728b4124d1b6235ee99aac043fbd4f1b494b045e23e229a","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-07T10:15:00Z","hash":"232c661aedf90fa455182fbcfbefa8231ca3a9f20ef4fb27b169fe9727229cf2","holder":"Verifier","prev":"2277bb89615d78ceb1086bc6b9b1a30796632f84edb5e102dc19623cd49dd44f","seq":3}],"expected":"91e6f6b2f73c3ef11baebf1878f754d7fd241393e052d3540ca384101439b38e","expected_size":null,"file":"records/E-107-02.json","finding":"Clear","group":"PS-107","head":"232c661aedf90fa455182fbcfbefa8231ca3a9f20ef4fb27b169fe9727229cf2","id":"E-107-02","lineage":"Origin","note":"Inventory contains the approved build.","observed":"91e6f6b2f73c3ef11baebf1878f754d7fd241393e052d3540ca384101439b38e","parent":null,"root":"E-107-02","size":199,"source":"Inventory"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-07T10:19:00Z","hash":"8a6a2a07c03b38a95214dee323acc453818ff9ac77d332b1acf8ff82abc0a683","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-07T10:20:00Z","hash":"f703fcd04c953391d7a6b74b7e15762a798a11869e194bf9d9ea4dff0b123e91","holder":"Custodian","prev":"8a6a2a07c03b38a95214dee323acc453818ff9ac77d332b1acf8ff82abc0a683","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-07T10:21:00Z","hash":"6338b2f3d85103df5219e473f7849dbd4c6e006ebe085f5007338ef2e9b76b66","holder":"Verifier","prev":"f703fcd04c953391d7a6b74b7e15762a798a11869e194bf9d9ea4dff0b123e91","seq":3}],"expected":"6778c16fd4d88ee1191b9565c35efaf104c510332831112056cfadbf7c582531","expected_size":null,"file":"records/E-107-03.json","finding":"Clear","group":"PS-107","head":"6338b2f3d85103df5219e473f7849dbd4c6e006ebe085f5007338ef2e9b76b66","id":"E-107-03","lineage":"Origin","note":"The release owner reports a completed update.","observed":"6778c16fd4d88ee1191b9565c35efaf104c510332831112056cfadbf7c582531","parent":null,"root":"E-107-03","size":202,"source":"Owner"},{"blocked_by":null,"content":"Matched","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-07T10:25:00Z","hash":"aa34d0807cea71fabd3458be8c41184dfc430126ee8f5ca9555458ccb4583f92","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-07T10:26:00Z","hash":"f483666c28abf447e1cd0cd45821151e983041e78d3be1889f0f35a2207fa25c","holder":"Custodian","prev":"aa34d0807cea71fabd3458be8c41184dfc430126ee8f5ca9555458ccb4583f92","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-07T10:27:00Z","hash":"00baaa16b60047088c2790d44342e3536fd4ba1e7d69bfd97bee67e16c88db70","holder":"Verifier","prev":"f483666c28abf447e1cd0cd45821151e983041e78d3be1889f0f35a2207fa25c","seq":3}],"expected":"fb9436d1f08dafadd42682d4343cb0c1b500628c7c5fc63040f494fa7ce12ad4","expected_size":null,"file":"records/E-107-04.json","finding":"Clear","group":"PS-107","head":"00baaa16b60047088c2790d44342e3536fd4ba1e7d69bfd97bee67e16c88db70","id":"E-107-04","lineage":"Origin","note":"Build register lists the approved release.","observed":"fb9436d1f08dafadd42682d4343cb0c1b500628c7c5fc63040f494fa7ce12ad4","parent":null,"root":"E-107-04","size":201,"source":"Release"},{"blocked_by":null,"content":"Matched","custody":"Missing","custody_error":"No custody log at custody/E-108-01.json","depth":0,"error":"","events":[],"expected":"e98eb033fe8c0f115cfcc9dee31e0179ac48495fdacb67d7a0a6514a279d3a11","expected_size":null,"file":"records/E-108-01.json","finding":"Custody","group":"PS-108","head":"02f4e60a76b7f2bb1951e4d3a16be83e12de7c2e9fb3532feb0ed0c988c9f7db","id":"E-108-01","lineage":"Origin","note":"The independent acceptance check passed.","observed":"e98eb033fe8c0f115cfcc9dee31e0179ac48495fdacb67d7a0a6514a279d3a11","parent":null,"root":"E-108-01","size":198,"source":"Retest"},{"blocked_by":null,"content":"Missing","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-08T10:13:00Z","hash":"81a8cef7f063e502c5f4efff12d7e9363ee82c9338d92b1d54ad40e9e4dda1c5","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-08T10:14:00Z","hash":"66e5f051b948b8c66446593a26deba3a50efe4744d4bc5da9a1252633e81c207","holder":"Custodian","prev":"81a8cef7f063e502c5f4efff12d7e9363ee82c9338d92b1d54ad40e9e4dda1c5","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-08T10:15:00Z","hash":"3c070e765ff9838150ef4dfa163f75be4a68aec542d2383147cc05387b97fce5","holder":"Verifier","prev":"66e5f051b948b8c66446593a26deba3a50efe4744d4bc5da9a1252633e81c207","seq":3}],"expected":"dffe8f86ae2e20b8a391bc2c13fd59ea38a1d0ccdcf081bfde9b3dc8eb229c27","expected_size":null,"file":"records/E-108-02.json","finding":"Missing","group":"PS-108","head":"3c070e765ff9838150ef4dfa163f75be4a68aec542d2383147cc05387b97fce5","id":"E-108-02","lineage":"Origin","note":"","observed":null,"parent":null,"root":"E-108-02","size":null,"source":"Inventory"},{"blocked_by":null,"content":"Changed","custody":"Valid","custody_error":"","depth":0,"error":"","events":[{"action":"Collect","actor":"Intake","at":"2026-02-08T10:19:00Z","hash":"1aceb92418b4eca60b0fdee0c82f6c54d0f879a962ca8c2fd4ab89173c4e2154","holder":"Intake","prev":"0000000000000000000000000000000000000000000000000000000000000000","seq":1},{"action":"Preserve","actor":"Custodian","at":"2026-02-08T10:20:00Z","hash":"0db8312b6b181f11fc57773d4eff82a305d4a7bd673edb772eba112021f1f433","holder":"Custodian","prev":"1aceb92418b4eca60b0fdee0c82f6c54d0f879a962ca8c2fd4ab89173c4e2154","seq":2},{"action":"Review","actor":"Verifier","at":"2026-02-08T10:21:00Z","hash":"1563735cf6af7d07c36553f6215715c208b16cb33cac93cdd7a55d599553130a","holder":"Verifier","prev":"0db8312b6b181f11fc57773d4eff82a305d4a7bd673edb772eba112021f1f433","seq":3}],"expected":"f240167819c79f11aaf03bf05ffabb8c1fc9a6256468acaaa8459678f515a4f3","expected_size":null,"file":"records/E-108-03.json","finding":"Changed","group":"PS-108","head":"1563735cf6af7d07c36553f6215715c208b16cb33cac93cdd7a55d599553130a","id":"E-108-03","lineage":"Origin","note":"","observed":"c843c952d9ab697f29fcfb4eed6557061ee63bfc6203b8a51ab314d7acef7ead","parent":null,"root":"E-108-03","size":203,"source":"Owner"},{"blocked_by":null,"content":"Matched","custody":"Broken","custody_error":"Event 3 digest differs from the sealed custody head","depth":0,"error":"","events":[],"expected":"302a195363687637c52360a0c0cb2b7dfbac66cf9c4ccca605b1f4aa24974c90","expected_size":null,"file":"records/E-108-04.json","finding":"Custody","group":"PS-108","head":"c4712bfd8f053b4a297513101f65c7688af7462452371d02d9dcf5c5b0b06ad1","id":"E-108-04","lineage":"Origin","note":"Build register lists the approved release.","observed":"302a195363687637c52360a0c0cb2b7dfbac66cf9c4ccca605b1f4aa24974c90","parent":null,"root":"E-108-04","size":201,"source":"Release"}],"schema":"forensic-lens/report-v1","status":"Review","summary":{"changed":3,"clear":25,"custody_faults":4,"derived":6,"direct":8,"duplicate_groups":0,"lineage_holds":2,"listed":35,"matched":31,"missing":1,"origins":19,"reference_holds":0,"review":10,"unlisted":0,"unreadable":0},"version":"1.0.0"}</script>
+  <script>"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const D = JSON.parse($("report").textContent);
+  const demo = D.mode === "Exercise";
+  const all = D.rows,
+    S = D.summary,
+    map = new Map(all.map((r) => [r.id, r]));
+  const children = new Map();
+  for (const r of all) {
+    if (r.parent) {
+      if (!children.has(r.parent)) children.set(r.parent, []);
+      children.get(r.parent).push(r.id);
+    }
+  }
+  const paths = {
+    download: "M12 3v12m-5-5 5 5 5-5 M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
+    printer: "M6 9V3h12v6 M6 17H3V9h18v8h-3 M6 14h12v7H6z M17 11.5h1",
+    shield: "M12 2 21 6v6c0 5-6 9-9 10-3-1-9-5-9-10V6z M8 12l3 3 5-6",
+    arrow: "m9 6 6 6-6 6",
+    find: "M19 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-2.5 6.5 5 5",
+    alert: "M12 3 1.5 21h21z M12 9v5 M12 17v.2",
+    check: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M7.5 12l3 3 6-6",
+    minus: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M8 12h8",
+    file: "M5 3h9l5 5v13H5z M13 3v6h6 M9 13h6 M9 16.5h4",
+    delta: "M8 4h8l5 8-5 8H8l-5-8z M12 8v5 M12 16v.1",
+    chain: "M10 7 12 5a5 5 0 1 1 7 7l-3 3M14 17l-2 2a5 5 0 1 1-7-7l3-3 M8 16l8-8",
+    tree: "M9 2h6v5H9z M2 16h6v5H2z M16 16h6v5h-6z M12 7v4 M5 16v-5h14v5",
+    box: "M3 4h18v5H3zM5 9v11h14V9 M10 13h4",
+    copy: "M8 8h12v13H8z M15 5V3H3v13h2",
+    x: "m6 6 12 12M6 18 18 6",
+    up: "M12 20V4m-5 5 5-5 5 5",
+    down: "M12 4v16m-5-5 5 5 5-5",
+    expand: "m6 9 6 6 6-6",
+    info: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 11v5 M12 7.5v.3",
+    time: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 6v6l4 2",
+    more: "M6 12h.1 M12 12h.1 M18 12h.1",
+  };
+  const icon = (name) =>
+    `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="${paths[name]}"/></svg>`;
+  const esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+  const spec = {
+    Clear: ["Cleared", "Clear", "check"],
+    Changed: ["Changed", "Changed", "delta"],
+    Missing: ["Missing", "Missing", "minus"],
+    Custody: ["Custody issues", "Custody issue", "chain"],
+    Lineage: ["Source holds", "Source hold", "tree"],
+    Unreadable: ["Unreadable", "Unreadable", "alert"],
+    Unlisted: ["Unlisted", "Unlisted", "file"],
+    Reference: ["Reference holds", "Reference hold", "alert"],
+  };
+  const badge = (r) => `<span class="badge ${r.finding}"><i></i>${spec[r.finding][1]}</span>`;
+  const time = (t) =>
+    new Date(t).toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone: "UTC",
+    }) + " UTC";
+  const shortSize = (n) => (n === null ? "—" : n.toLocaleString("en-US") + " B");
+  const numberByFinding = {};
+  for (const r of all) numberByFinding[r.finding] = (numberByFinding[r.finding] || 0) + 1;
+  const first =
+    all.find((r) => r.finding !== "Clear" && children.has(r.id)) ||
+    all.find((r) => r.finding !== "Clear") ||
+    all[0];
+  let selected = first.id,
+    filter = S.review ? "Review" : "All",
+    ascending = true,
+    page = 0;
+  const PAGE = 100;
+  const matches = (r) =>
+    filter === "All" || (filter === "Review" ? r.finding !== "Clear" : r.finding === filter);
+  const activeSearch = () => $("search").value.trim().toLowerCase();
+  function summary() {
+    const stats = Object.entries(spec).filter(
+      ([k]) => numberByFinding[k] || ["Clear", "Changed", "Missing", "Custody", "Lineage"].includes(k),
+    );
+    $("summary").innerHTML = stats
+      .map(
+        ([k, [name, , glyph]]) =>
+          `<button class="metric ${k}" data-filter="${k}" aria-pressed="${filter === k}" ${numberByFinding[k] ? "" : "disabled"}><span class="glyph">${icon(glyph)}</span><span class="stat"><strong>${numberByFinding[k] || 0}</strong><span>${name}</span></span></button>`,
+      )
+      .join("");
+    $("summary")
+      .querySelectorAll("button")
+      .forEach(
+        (b) => (b.onclick = () => setFilter(filter === b.dataset.filter ? "All" : b.dataset.filter)),
+      );
+  }
+  function setFilter(next) {
+    filter = next;
+    page = 0;
+    $("search").value = "";
+    draw();
+  }
+  function draw(anchor = false) {
+    const word = activeSearch();
+    let visible = all.filter(
+      (r) =>
+        matches(r) &&
+        (!word ||
+          [r.id, r.file, r.source, r.group, r.expected, r.observed, r.finding].some(
+            (v) => v && v.toLowerCase().includes(word),
+          )),
+    );
+    if (!ascending) visible.reverse();
+    if (anchor) page = Math.max(0, Math.floor(visible.findIndex((r) => r.id === selected) / PAGE));
+    const pages = Math.max(1, Math.ceil(visible.length / PAGE));
+    if (page >= pages) page = 0;
+    const slice = visible.slice(page * PAGE, page * PAGE + PAGE);
+    if (!slice.some((r) => r.id === selected)) selected = slice[0]?.id ?? null;
+    $("review").setAttribute("aria-pressed", filter === "Review" ? "true" : "false");
+    $("all").setAttribute("aria-pressed", filter === "All" ? "true" : "false");
+    $("sort").innerHTML = (demo ? "Evidence" : "File") + icon(ascending ? "up" : "down");
+    const rows = $("rows");
+    rows.innerHTML =
+      slice
+        .map(
+          (r) => `<button class="grid row" aria-pressed="${selected === r.id}">
+  <span class="key"><span class="fileicon">${icon("file")}</span><span><strong dir="auto">${esc(r.id)}</strong>${demo ? `<small>${esc(r.group)}</small>` : ""}</span></span>
+  <span class="category">${esc(demo ? r.source : shortSize(r.size))}</span>${badge(r)}${icon("arrow")}</button>`,
+        )
+        .join("") || '<div class="empty">No records match this view.</div>';
+    rows.querySelectorAll("button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          selected = slice[i].id;
+          rows
+            .querySelectorAll("button")
+            .forEach((e) => e.setAttribute("aria-pressed", String(b === e)));
+          inspect();
+          if (matchMedia("(max-width: 900px)").matches)
+            $("inspector").scrollIntoView({ block: "start" });
+        }),
+    );
+    rows.scrollTop = 0;
+    if (anchor) {
+      const b = rows.querySelector('[aria-pressed="true"]');
+      if (b) rows.scrollTop = b.offsetTop - rows.clientHeight / 2 + b.offsetHeight / 2;
+    }
+    $("count").innerHTML =
+      pages > 1
+        ? `<button id="last" ${page ? "" : "disabled"}>Prev</button> ${page + 1} / ${pages} <button id="next" ${page + 1 < pages ? "" : "disabled"}>Next</button> · ${visible.length} files`
+        : `Showing ${visible.length} of ${all.length} files`;
+    if ($("last")) {
+      $("last").onclick = () => {
+        page--;
+        draw();
+      };
+      $("next").onclick = () => {
+        page++;
+        draw();
+      };
+    }
+    $("reset").disabled = filter === "All" && !word && ascending && page === 0;
+    summary();
+    inspect();
+  }
+  function jump(id) {
+    if (!map.has(id)) return;
+    selected = id;
+    if (!matches(map.get(id)) || activeSearch()) {
+      filter = "All";
+      $("search").value = "";
+    }
+    draw(true);
+    $("inspector").focus({ preventScroll: true });
+  }
+  function explain(r) {
+    switch (r.finding) {
+      case "Changed":
+        return "The measured bytes differ from the reference. Preserve both versions for comparison.";
+      case "Missing":
+        return "The listed file was absent at audit time. Confirm the path and obtain a documented copy.";
+      case "Lineage":
+        return (
+          "This file passed its own checks. Its source " +
+          r.blocked_by +
+          " needs review before you rely on it."
+        );
+      case "Clear":
+        return r.parent
+          ? "The file, custody record and declared source path passed their checks."
+          : "File and custody checks passed. No parent was declared.";
+      case "Custody":
+        return r.custody_error + ". Request the original log from the custodian.";
+      case "Unreadable":
+        return r.error + ". Inspect the working copy before retrying.";
+      case "Unlisted":
+        return "The file appears in the folder and has no entry in the reference inventory.";
+      default:
+        return "The supplied checkpoint differs from the reference file. Confirm which receipt is trusted.";
+    }
+  }
+  function hashbox(name, hash) {
+    return `<div class="digest"><span>${esc(name)}</span>${hash ? `<code>${esc(hash)}</code><button class="icon" aria-label="Copy ${esc(name)}" data-copy="${esc(hash)}">${icon("copy")}</button>` : "<em>Unavailable</em>"}</div>`;
+  }
+  let timer;
+  function say(message) {
+    $("toast").hidden = false;
+    $("toast").textContent = message;
+    clearTimeout(timer);
+    timer = setTimeout(() => ($("toast").hidden = true), 2800);
+  }
+  function copies(container) {
+    container.querySelectorAll("[data-copy]").forEach(
+      (b) =>
+        (b.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(b.dataset.copy);
+            say("SHA-256 copied");
+          } catch {
+            const s = window.getSelection();
+            s.selectAllChildren(b.previousElementSibling);
+            say("Digest selected. Press Ctrl+C or ⌘C to copy.");
+          }
+        }),
+    );
+  }
+
+  function graph(r) {
+    const line = [r.id];
+    let up = r;
+    while (up.parent) {
+      line.unshift(up.parent);
+      up = map.get(up.parent);
+      if (line.length > 3) break;
+    }
+    if (line.length > 3) line.splice(0, 1);
+    let last = line.at(-1);
+    while (line.length < 3 && children.get(last)?.length === 1) {
+      last = children.get(last)[0];
+      line.push(last);
+    }
+    const extra = (children.get(last) || []).filter((k) => !line.includes(k));
+    const node = (id) => {
+      const v = map.get(id);
+      return `<button class="node ${v.finding}" data-jump="${esc(id)}" title="${esc(id)}" aria-current="${v === r}"><strong dir="auto">${esc(id)}</strong><small>${v.parent ? "Derived" : "Source"} · ${spec[v.finding][1]}</small></button>`;
+    };
+    const dups = D.duplicates[r.observed] || [];
+    const relatives = (ids, label) =>
+      ids.length
+        ? `<details class="related"><summary>${esc(label)} (${ids.length}) ${icon("expand")}</summary><div>${ids.map((id) => `<button data-jump="${esc(id)}">${esc(id)}</button>`).join("")}</div></details>`
+        : "";
+    return `<section class="part"><h3>${icon("tree")}Provenance<span class="meta">${r.lineage === "Unlisted" ? "Unlisted" : r.depth ? "Depth " + r.depth : "Origin"}</span></h3>
+  ${
+    r.lineage === "Unlisted"
+      ? "<p>No source was recorded in this manifest.</p>"
+      : !r.parent && !children.has(r.id)
+        ? "<p>No parent or derivative was declared.</p>"
+        : `${line[0] !== r.root ? `<button class="text" data-jump="${esc(r.root)}">Go to origin · ${esc(r.root)}</button>` : ""}<div class="nodes">${line.map(node).join(`<span class="connector">${icon("arrow")}</span>`)}</div>${relatives(extra, "Direct derivatives of " + last)}`
+  }
+  ${relatives(
+    dups.filter((id) => id !== r.id),
+    "Other files with identical bytes",
+  )}</section>`;
+  }
+  function custody(r) {
+    const events = r.events.length ? r.events : r.expected ? D.events : [];
+    return `<details class="part custody" ${r.custody === "Missing" || r.custody === "Broken" ? "open" : ""}>
+  <summary>${icon("chain")}Chain of custody<span class="meta ${r.custody === "Valid" ? "good" : "bad"}">${esc(r.custody)}${events.length ? " · " + events.length + " events" : ""}</span>${icon("expand")}</summary>
+  ${
+    events.length
+      ? `<p>${demo ? "Per-file history" : "Folder history"} · Times in UTC</p>
+  <ol>${events
+    .map(
+      (
+        e,
+      ) => `<li><strong>${esc(e.action)}</strong> ${esc(e.actor)}${e.actor !== e.holder ? " → " + esc(e.holder) : ""}<time>${esc(e.at.replace("T", " ").replace("Z", ""))}</time>
+  <details class="event"><summary>Event ${e.seq} links ${icon("expand")}</summary>${hashbox("Previous", e.prev)}${hashbox("Event", e.hash)}</details></li>`,
+    )
+    .join("")}</ol>`
+      : `<p>${esc(r.custody_error || "No custody history for unlisted files.")}</p>`
+  }
+  ${r.head ? hashbox("Head", r.head) : ""}</details>`;
+  }
+  function inspect() {
+    const r = map.get(selected),
+      pane = $("inspector");
+    if (!r) {
+      pane.innerHTML = '<div class="empty">Select a file to inspect its checks.</div>';
+      return;
+    }
+    pane.innerHTML = `<div class="detail">
+   <div class="line"><h2 dir="auto">${esc(r.id)}</h2>${badge(r)}</div>
+   <div class="path" dir="auto">${demo ? esc(r.file) + " &nbsp;·&nbsp; " : ""}${esc(r.source)} &nbsp;·&nbsp; ${shortSize(r.size)}</div>
+   <div class="reason ${r.finding}">${icon(spec[r.finding][2])}<span>${esc(explain(r))}</span></div>
+   </div>
+   <section class="part hashes">
+    <h3>${icon("shield")}SHA-256 comparison<span class="meta ${r.content === "Matched" ? "good" : "bad"}">${esc(r.content)}</span></h3>
+    <div class="pair">${hashbox("Expected", r.expected)}${hashbox("Observed", r.observed)}</div>
+    ${r.expected ? `<div class="test"><button id="compare" class="text">${icon("find")}Check a local copy</button><input type="file" id="pick" hidden><span>32 MiB limit</span></div><div id="result" role="status"></div>` : ""}
+   </section>${graph(r)}${custody(r)}
+   ${r.note ? `<details class="part"><summary>${icon("file")}Exercise note${icon("expand")}</summary><p>${esc(r.note)}</p></details>` : ""}`;
+    pane.querySelectorAll("[data-jump]").forEach((b) => (b.onclick = () => jump(b.dataset.jump)));
+    copies(pane);
+    const pick = $("pick"),
+      res = $("result"),
+      compare = $("compare");
+    if (pick) {
+      compare.onclick = () => {
+        pick.value = "";
+        pick.click();
+      };
+      pick.onchange = async () => {
+        const f = pick.files[0];
+        if (!f) return;
+        if (f.size > 32 * 1024 * 1024) {
+          res.textContent =
+            "This file exceeds the browser limit. Use the Python audit for larger files.";
+          return;
+        }
+        compare.disabled = true;
+        try {
+          const bytes = await crypto.subtle.digest("SHA-256", await f.arrayBuffer());
+          const actual = Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join(
+            "",
+          );
+          const good = actual === r.expected;
+          res.innerHTML = `<b class="${good ? "good" : "bad"}">${good ? "Matches reference" : "Different from reference"}</b> · ${esc(f.name)}${hashbox("Local", actual)}<small>This comparison leaves the saved report unchanged.</small>`;
+          copies(res);
+        } catch {
+          res.textContent =
+            "Unable to read or hash the file here. Try a local browser with Web Crypto or use the Python audit.";
+        } finally {
+          compare.disabled = false;
+        }
+      };
+    }
+  }
+  function printed() {
+    const flagged = all.filter((r) => r.finding !== "Clear");
+    $("printview").innerHTML =
+      `<h2>${S.clear} clear · ${S.review} for review</h2><p>${S.matched} of ${S.listed} listed files matched their content checks. ${S.custody_faults} files have custody issues. ${S.lineage_holds} additional files depend on a flagged source.</p>
+ <p>${esc(D.anchor.subject)} · ${D.anchor.matched ? "Reference matched" : "Checkpoint mismatch"}</p>${hashbox("Expected", D.anchor.expected)}${hashbox("Observed", D.anchor.observed)}
+ ${flagged.map((r) => `<article><strong>${esc(r.file)} · ${spec[r.finding][1]}</strong><p>${esc(explain(r))}</p><p>Custody · ${esc(r.custody)} ${r.finding === "Custody" ? "" : esc(r.custody_error)}<br>Declared parent · ${esc(r.parent || "None")}</p>${hashbox("Expected", r.expected)}${hashbox("Observed", r.observed)}</article>`).join("")}`;
+  }
+  document
+    .querySelectorAll("[data-icon]")
+    .forEach((b) => b.insertAdjacentHTML("afterbegin", icon(b.dataset.icon)));
+  document.title = "Forensic Lens · " + D.case_id;
+  $("caseId").textContent = "Case " + D.case_id;
+  $("mode").textContent = demo ? "Synthetic exercise" : "Folder audit";
+  $("date").textContent = time(D.created);
+  $("reference").innerHTML =
+    icon(D.anchor.matched ? "shield" : "alert") +
+    (D.anchor.matched ? "Checkpoint matched" : "Checkpoint mismatch") +
+    icon("arrow");
+  $("reference").className = D.anchor.matched ? "good" : "bad";
+  $("reference").onclick = () => {
+    $("body").innerHTML =
+      `<p>${demo ? "The reference is the bundled teaching manifest. Its checkpoint is part of the exercise." : "The reference is the exact receipt file. Confirm that the expected SHA-256 came from an independent record."}</p>${hashbox("Expected", D.anchor.expected)}${hashbox("Observed", D.anchor.observed)}
+ ${demo ? "" : hashbox("Manifest", D.manifest_sha256)}
+ <p>${S.matched} of ${S.listed} listed files matched their bytes. ${S.origins} origins and ${S.derived} derivatives passed all checks.</p>
+ <p>A match establishes consistency with a checkpoint. It cannot authenticate a person or establish intent.</p>`;
+    copies($("body"));
+    $("modal").showModal();
+  };
+  $("close").onclick = () => $("modal").close();
+  $("issues").innerHTML = D.issues.map((t) => `<p>${esc(t)}</p>`).join("");
+  $("review").querySelector("span").textContent = S.review;
+  $("all").querySelector("span").textContent = all.length;
+  $("glass").innerHTML = icon("find");
+  $("second").textContent = demo ? "Source" : "Size";
+  $("all").onclick = () => setFilter("All");
+  $("review").onclick = () => setFilter("Review");
+  $("search").oninput = () => {
+    page = 0;
+    draw();
+  };
+  $("sort").onclick = () => {
+    ascending = !ascending;
+    page = 0;
+    draw();
+  };
+  $("reset").onclick = () => {
+    ascending = true;
+    setFilter("All");
+  };
+  $("version").textContent = "Forensic Lens v" + D.version;
+  $("notice").innerHTML =
+    icon("info") +
+    `<span>${demo ? "This exercise uses fictional records. " : ""}Findings describe recorded data and file integrity. Verify custody claims separately. ${S.duplicate_groups ? S.duplicate_groups + " groups have identical bytes." : ""}</span>`;
+  $("export").onclick = () => {
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(D, null, 2) + "\n"], { type: "application/json" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Forensic-Lens-" + D.case_id + ".json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  };
+  $("print").onclick = () => window.print();
+  window.addEventListener("beforeprint", printed);
+  draw(true);
+})();
+</script>
+</body>
+</html>

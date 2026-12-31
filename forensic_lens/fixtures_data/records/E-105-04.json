@@ -1,0 +1,9 @@
+{
+  "id": "E-105-04",
+  "ticket": "PS-105",
+  "channel": "owner",
+  "parent": null,
+  "observed": "2026-02-05T10:24:00Z",
+  "result": "fail",
+  "note": "The release owner reports a pending update."
+}

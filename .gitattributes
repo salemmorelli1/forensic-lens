@@ -1,0 +1,10 @@
+* text=auto eol=lf
+forensic_lens/fixtures_data/** -text
+example/** -text
+sample-report/** -text
+*.sh text eol=lf
+*.png binary
+# The extra newline in each of these three teaching records is the deliberate byte change.
+forensic_lens/fixtures_data/records/E-102-04.json whitespace=-blank-at-eof
+forensic_lens/fixtures_data/records/E-105-01.json whitespace=-blank-at-eof
+forensic_lens/fixtures_data/records/E-108-03.json whitespace=-blank-at-eof

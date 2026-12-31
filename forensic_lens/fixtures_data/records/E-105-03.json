@@ -1,0 +1,9 @@
+{
+  "id": "E-105-03",
+  "ticket": "PS-105",
+  "channel": "release",
+  "parent": "E-105-02",
+  "observed": "2026-02-05T10:18:00Z",
+  "result": "pass",
+  "note": "Summary copied from E-105-02. No new observation."
+}

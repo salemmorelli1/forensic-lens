@@ -1,0 +1,74 @@
+FORENSIC LENS    /    FL-035    /    REVIEW
+Exercise   |   2026-12-31T00:50:33.101889Z   |   engine 1.0.0
+
+35 listed files, 31 matched by content, 25 clear across all checks.
+3 changed, 1 missing, 0 unreadable, 0 unlisted.
+4 items with custody faults, 2 additional lineage holds.
+0 groups of identical measured content. Counts by check may overlap.
+
+Exercise manifest    |    matched
+Expected  76e8d18792947554c2e410ae2e89b74a4df1e5c974197cab07adb66737329d91
+Observed  76e8d18792947554c2e410ae2e89b74a4df1e5c974197cab07adb66737329d91
+
+REVIEW QUEUE    /    10 item(s)
+
+[Changed] records/E-102-04.json
+Content Changed   |   Custody Valid   |   Provenance Origin
+Expected  a61a6b039cc62f0caa757477d5ec2382500c5990c611ea61d1e658e12ce44e6b
+Observed  2a2f5b69c4275d959c36d9b04e69324fd8a4db98adacd4c0e4892fa074bbb74d
+
+[Custody] records/E-103-01.json
+Content Matched   |   Custody Missing   |   Provenance Origin
+Expected  a6235aef75b1b8f17401b2489c111e1f3307605986cc2e8e7e1fc7f1074e8054
+Observed  a6235aef75b1b8f17401b2489c111e1f3307605986cc2e8e7e1fc7f1074e8054
+No custody log at custody/E-103-01.json
+
+[Custody] records/E-104-04.json
+Content Matched   |   Custody Broken   |   Provenance Origin
+Expected  a8d7a4d6bdb7d9e3161ab3c78b363b2e472d55cfaf3ebf19961466bf06be506a
+Observed  a8d7a4d6bdb7d9e3161ab3c78b363b2e472d55cfaf3ebf19961466bf06be506a
+Event 3 digest differs from the sealed custody head
+
+[Changed] records/E-105-01.json
+Content Changed   |   Custody Valid   |   Provenance Origin
+Expected  c242d91f517195b03ee780fbf1dabcefbdbc7be942d78b080fb4513807edf3a3
+Observed  6c792b7bf6597227f30c4b1a2b60d8371fea9a44f7a8a7daa57507f798c94caf
+
+[Lineage] records/E-105-02.json
+Content Matched   |   Custody Valid   |   Provenance Blocked
+Expected  383605030edfa92b6ce32a7a8e8d535b24e408296536a2176a5a4ea924a74db1
+Observed  383605030edfa92b6ce32a7a8e8d535b24e408296536a2176a5a4ea924a74db1
+Check source E-105-01
+
+[Lineage] records/E-105-03.json
+Content Matched   |   Custody Valid   |   Provenance Blocked
+Expected  64d29770e737e6f7e139038b6d79ec205b6354ecd556080fb46b419ece10cb09
+Observed  64d29770e737e6f7e139038b6d79ec205b6354ecd556080fb46b419ece10cb09
+Check source E-105-01
+
+[Custody] records/E-108-01.json
+Content Matched   |   Custody Missing   |   Provenance Origin
+Expected  e98eb033fe8c0f115cfcc9dee31e0179ac48495fdacb67d7a0a6514a279d3a11
+Observed  e98eb033fe8c0f115cfcc9dee31e0179ac48495fdacb67d7a0a6514a279d3a11
+No custody log at custody/E-108-01.json
+
+[Missing] records/E-108-02.json
+Content Missing   |   Custody Valid   |   Provenance Origin
+Expected  dffe8f86ae2e20b8a391bc2c13fd59ea38a1d0ccdcf081bfde9b3dc8eb229c27
+Observed  —
+
+[Changed] records/E-108-03.json
+Content Changed   |   Custody Valid   |   Provenance Origin
+Expected  f240167819c79f11aaf03bf05ffabb8c1fc9a6256468acaaa8459678f515a4f3
+Observed  c843c952d9ab697f29fcfb4eed6557061ee63bfc6203b8a51ab314d7acef7ead
+
+[Custody] records/E-108-04.json
+Content Matched   |   Custody Broken   |   Provenance Origin
+Expected  302a195363687637c52360a0c0cb2b7dfbac66cf9c4ccca605b1f4aa24974c90
+Observed  302a195363687637c52360a0c0cb2b7dfbac66cf9c4ccca605b1f4aa24974c90
+Event 3 digest differs from the sealed custody head
+
+NEXT STEPS
+Preserve the working copy. Confirm the external checkpoint and resolve flagged records with the custodian.
+Checks concern file bytes and recorded claims. Identity, intent, and legal admissibility remain outside this report.
+Keep the report private. Paths, labels and hashes may disclose sensitive information.

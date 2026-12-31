@@ -1,0 +1,29 @@
+[
+  {
+    "step": 1,
+    "action": "Collect",
+    "role": "Intake",
+    "at": "2026-02-06T10:13:00Z",
+    "id": "E-106-02",
+    "sha256": "7100ee4d366603ad18b05f18815337e85dbacb6d7e964034b3fabbc1df7e93e7",
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+    "step": 2,
+    "action": "Preserve",
+    "role": "Custodian",
+    "at": "2026-02-06T10:14:00Z",
+    "id": "E-106-02",
+    "sha256": "7100ee4d366603ad18b05f18815337e85dbacb6d7e964034b3fabbc1df7e93e7",
+    "prev": "d26ba84e71c8e644008f1dbaa5ac275917221767dced35563095d60f4c9534d8"
+  },
+  {
+    "step": 3,
+    "action": "Review",
+    "role": "Verifier",
+    "at": "2026-02-06T10:15:00Z",
+    "id": "E-106-02",
+    "sha256": "7100ee4d366603ad18b05f18815337e85dbacb6d7e964034b3fabbc1df7e93e7",
+    "prev": "37f09ebf16d3903856dce83292a1079890bb51683938b54f44e2911e50524a65"
+  }
+]
