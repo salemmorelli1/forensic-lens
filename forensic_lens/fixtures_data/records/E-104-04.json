@@ -1,9 +1,0 @@
-{
-  "id": "E-104-04",
-  "ticket": "PS-104",
-  "channel": "retest",
-  "parent": null,
-  "observed": "2026-02-04T10:24:00Z",
-  "result": "fail",
-  "note": "The independent acceptance check failed."
-}

@@ -1,9 +1,0 @@
-{
-  "id": "E-102-03",
-  "ticket": "PS-102",
-  "channel": "release",
-  "parent": null,
-  "observed": "2026-02-02T10:18:00Z",
-  "result": "pass",
-  "note": "Build register lists the approved release."
-}

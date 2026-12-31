@@ -1,9 +1,0 @@
-{
-  "id": "E-101-02",
-  "ticket": "PS-101",
-  "channel": "release",
-  "parent": "E-101-01",
-  "observed": "2026-02-01T10:12:00Z",
-  "result": "pass",
-  "note": "Summary copied from E-101-01. No new observation."
-}

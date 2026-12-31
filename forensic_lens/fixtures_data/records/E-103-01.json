@@ -1,9 +1,0 @@
-{
-  "id": "E-103-01",
-  "ticket": "PS-103",
-  "channel": "inventory",
-  "parent": null,
-  "observed": "2026-02-03T10:06:00Z",
-  "result": "fail",
-  "note": "Inventory still shows the previous build."
-}
